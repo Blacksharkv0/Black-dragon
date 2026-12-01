@@ -1,27 +1,30 @@
 # BLACK DRAGON — World System
 
-## Genesis v0.1
+## Awakening v0.1.5
 
-Protótipo de plataforma para RPG, com lobby, Atlas Mundial, ficha experimental, catálogos e dados.
+Visual rework do protótipo Genesis: Draconic Fantasy, Portão do Dragão, portais de acesso rápido, painel Mundo Vivo, navegação responsiva e redução de efeitos.
 
 ### Executar
 
-Abra `index.html` em um navegador ou sirva a pasta por HTTP (`python -m http.server 8000`). Não há dependências de instalação. Para GitHub Pages, habilite a publicação da branch `main`, pasta `/ (root)`, nas configurações Pages do repositório.
+Abra `index.html` ou sirva a pasta por HTTP (`python -m http.server 8000`). Para GitHub Pages, publique `main`, pasta `/ (root)`.
 
-### Limites atuais
+### Artes originais
 
-- Geografia e regras da ficha provisórias.
-- Ficha armazenada somente no navegador; não há autenticação, sincronização nem permissões reais.
-- Arquivos Proibidos e Painel do Mestre são placeholders, sem dados secretos.
-- Não publique dados privados, tokens, senhas ou segredos de campanha neste repositório.
+O pacote local inclui sete referências fornecidas pelo mestre, convertidas para WebP. A versão GitHub contém um fallback SVG. Para ativar as imagens, adicione os arquivos `welcome.webp`, `astral.webp`, `chaos.webp`, `equipment.webp`, `relic.webp`, `parchment.webp`, `book.webp` em `assets/` e altere `art-manifest.js` para `window.BD_LOCAL_ART = true;`.
+
+### Testes e limites
+
+- Sintaxe JS validada; 14 rotas, atlas, zoom, salvamento de ficha, 700 rolagens e redução de efeitos testados em DOM simulado.
+- Revisão visual em navegador ainda pendente: o ambiente de teste bloqueou a navegação local.
+- Cartografia, calendário e ficha provisórios. Sem autenticação, banco de dados, permissões reais ou conteúdo privado.
+- Não publique credenciais ou segredos de campanha neste repositório público.
 
 ### Roadmap
 
-1. Genesis: lobby estático e navegação.
-2. Atlas: cartografia oficial, zoom e navegação regional.
-3. Adventurer: fichas configuráveis, inventário e progressão.
-4. Citadel: autenticação e autorização de mestre/jogador no servidor, com Supabase e políticas RLS verificadas.
-5. Chronicles: missões, calendário e registros de sessão.
-6. Abyss: descobertas individuais e documentos com controle de acesso no servidor.
-
-A migração para Next.js será avaliada antes de implementar os módulos conectados ao banco. Anime Fissure é um projeto separado.
+1. Genesis: fundação.
+2. Awakening: identidade visual.
+3. Atlas: cartografia oficial e navegação regional.
+4. Adventurer: fichas e inventário configuráveis.
+5. Citadel: autenticação e autorização de mestre/jogador no servidor.
+6. Chronicles: missões e calendário.
+7. Abyss: descobertas e documentos protegidos.
