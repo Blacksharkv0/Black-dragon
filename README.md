@@ -34,3 +34,7 @@ As sete referências originais estão em `assets/`, em WebP otimizado para celul
 5. Citadel: autenticação e autorização de mestre/jogador no servidor.
 6. Chronicles: missões e calendário.
 7. Abyss: descobertas e documentos protegidos.
+
+## World Atlas v0.3
+
+Mapa-múndi esquemático clicável, seis cartografias regionais WebP em assets/atlas, zoom de 100% a 400% e retorno ao mapa global. Ordem territorial oficial: Yggdrasil, Crepúsculo, Luz, Marcial, Desconhecido, Equilíbrio. H2V6G8 é dez vezes maior que a Terra; escala física e nomes adicionais das artes não são canônicos até validação. Pontos de interesse regionais clicáveis ficam para uma versão futura. Testes automatizados de navegação e zoom em DOM simulado; revisão visual Android pendente.
