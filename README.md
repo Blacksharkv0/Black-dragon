@@ -1,5 +1,11 @@
 # BLACK DRAGON — World System
 
+## Ascension v0.2
+
+Fluxo de entrada demonstrativo inspirado em interfaces de RPG: Link Start, seleção de campanha, mesa, seleção de mundo, inicialização automática e abertura do Atlas. Apenas Era do Dragão (H2V6G8) está disponível. Três cartões de mundos desconhecidos são placeholders visuais, não uma definição da cosmologia. A mesa é demonstrativa, sem usuários, credenciais, convites ou progresso compartilhado. Voltar a Mundos e Sair encerram a navegação local correspondente; não há autenticação ou autorização real.
+
+Dois blocos JavaScript passaram por validação de sintaxe; sete verificações automatizadas do fluxo de entrada passaram em DOM simulado, incluindo cancelamento da inicialização e retorno à seleção de mundos. Revisão visual em navegador permanece pendente.
+
 ## Awakening v0.1.5
 
 Visual rework do protótipo Genesis: Draconic Fantasy, Portão do Dragão, portais de acesso rápido, painel Mundo Vivo, navegação responsiva e redução de efeitos.
@@ -23,7 +29,7 @@ O pacote local inclui sete referências fornecidas pelo mestre, convertidas para
 
 1. Genesis: fundação.
 2. Awakening: identidade visual.
-3. Atlas: cartografia oficial e navegação regional.
+3. Ascension / Atlas: fluxo de entrada implementado; cartografia oficial e navegação regional pendentes.
 4. Adventurer: fichas e inventário configuráveis.
 5. Citadel: autenticação e autorização de mestre/jogador no servidor.
 6. Chronicles: missões e calendário.
