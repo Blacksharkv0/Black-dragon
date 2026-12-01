@@ -16,7 +16,7 @@ Abra `index.html` ou sirva a pasta por HTTP (`python -m http.server 8000`). Para
 
 ### Artes originais
 
-O pacote local inclui sete referências fornecidas pelo mestre, convertidas para WebP. A versão GitHub contém um fallback SVG. Para ativar as imagens, adicione os arquivos `welcome.webp`, `astral.webp`, `chaos.webp`, `equipment.webp`, `relic.webp`, `parchment.webp`, `book.webp` em `assets/` e altere `art-manifest.js` para `window.BD_LOCAL_ART = true;`.
+As sete referências originais estão em `assets/`, em WebP otimizado para celular. `art-manifest.js` ativa o carregamento, com fallback visual se alguma imagem falhar. Banner na conexão e campanha; mural astral na seleção de mundos; mural do caos na inicialização; demais artes no lobby, inventário e biblioteca. O mapa continua provisório.
 
 ### Testes e limites
 
