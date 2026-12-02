@@ -1,0 +1,14 @@
+'use strict';
+(()=>{
+ const el=k=>document.getElementById('lw-'+k), clockFields=['era','year','month','day','weekday','lunar_phase','lunar_event','world_notice'], realmFields=['condition','economy','price_index','notice'];let realms=[],localBusy=false;
+ const get=(t,q='')=>call('/rest/v1/'+t+(q?'?'+q:''));
+ const say=t=>el('status').textContent=t;
+ function fillRealm(){const r=realms.find(x=>x.id===el('realm-id').value);for(const f of realmFields)el(f).value=r?.[f]??''}
+ async function load(){const [c,r]=await Promise.all([get('bd_world_clock','id=eq.h2v6g8'),get('bd_realm_state','order=name.asc')]);if(c.length!==1)throw Error('Calendário indisponível.');for(const f of clockFields)el(f).value=c[0][f];realms=r;const s=el('realm-id'),prev=s.value;s.replaceChildren();for(const x of r){const o=document.createElement('option');o.value=x.id;o.textContent=x.name;s.append(o)}if(r.some(x=>x.id===prev))s.value=prev;fillRealm()}
+ async function run(fn){if(localBusy||pending||$('panel').hidden)return;localBusy=true;busy(true);const controls=document.querySelectorAll('[id^="lw-"] input,[id^="lw-"] textarea,[id^="lw-"] select,[id^="lw-"] button,#lw-refresh');controls.forEach(x=>x.disabled=true);try{await checkRole();await fn();say('Estado do mundo sincronizado.')}catch(e){say(e.message)}finally{localBusy=false;busy(false);controls.forEach(x=>x.disabled=false)}}
+ async function patch(t,id,body){const rows=await call('/rest/v1/'+t+'?id=eq.'+encodeURIComponent(id),{method:'PATCH',body,prefer:'return=representation'});if(rows?.length!==1)throw Error('Nenhuma alteração confirmada.');await load()}
+ el('clock').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const body=Object.fromEntries(clockFields.map(f=>[f,['day','year'].includes(f)?Number(el(f).value):el(f).value.trim()]));if(!confirm('Publicar calendário e céu para todos?'))return;await patch('bd_world_clock','h2v6g8',body)})});
+ el('realm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const id=el('realm-id').value;if(!realms.some(x=>x.id===id))throw Error('Reino inválido.');const body=Object.fromEntries(realmFields.map(f=>[f,f==='price_index'?(el(f).value===''?null:Number(el(f).value)):el(f).value.trim()]));if(!confirm('Publicar condições do reino para todos?'))return;await patch('bd_realm_state',id,body)})});
+ el('realm-id').addEventListener('change',fillRealm);el('refresh').addEventListener('click',()=>run(load));
+ let initTimer=null;new MutationObserver(()=>{clearInterval(initTimer);if($('panel').hidden){realms=[];el('clock').reset();el('realm').reset();el('realm-id').replaceChildren();say('');return}let tries=0;initTimer=setInterval(()=>{if(++tries>100||$('panel').hidden){clearInterval(initTimer);return}if(!pending){clearInterval(initTimer);run(load)}},200)}).observe($('panel'),{attributes:true,attributeFilter:['hidden']});
+})();
