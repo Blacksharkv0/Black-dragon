@@ -1,0 +1,21 @@
+/* THE AWAKENING — shared official portal theme */
+:root{color-scheme:dark;--aw-ink:#ece3d3;--aw-gold:#e5c58b;--aw-violet:#b3a0eb;--aw-line:#52445b;--aw-panel:#15131c}
+body{background-color:#0d0e15;color:var(--aw-ink)}
+main{max-width:1120px;margin:0 auto;padding:clamp(12px,3vw,30px);min-width:0}
+header{padding:22px 12px;margin-bottom:16px;background:linear-gradient(135deg,#181322ee,#211b29dd);border:1px solid var(--aw-line);border-radius:16px}
+header h1{color:var(--aw-gold);letter-spacing:.035em}header small{letter-spacing:.18em}header img{box-shadow:0 0 28px #b3a0eb30}
+section,form.login{background:#15131cf5;border-color:var(--aw-line);padding:clamp(14px,3vw,26px)}
+#auth,#login.login{max-width:560px;margin-inline:auto}h2,h3{color:var(--aw-gold)}
+input,select,textarea,button{min-width:0;border-color:#5b4c65}textarea{resize:vertical}button{background:#d1ad70;color:#17111b}button.secondary{background:#241e30;color:#e2cda9}button:focus-visible,a:focus-visible{outline:2px solid var(--aw-violet);outline-offset:3px}
+.aw-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:14px 0 22px}
+.aw-tabs button{margin:0;min-height:46px;background:#211b2c;color:#cfc4dd;border:1px solid #51415c;font-size:14px;line-height:1.25}
+.aw-tabs button[aria-pressed=true]{background:#d1ad70;border-color:#ead0a2;color:#17111b}
+.aw-pane{min-width:0;overflow-wrap:anywhere}.aw-pane>h2:first-child,.aw-pane>h3:first-child{margin-top:0}.aw-pane h3{margin-top:22px}
+.aw-slab{border:1px solid var(--aw-line);border-radius:12px;padding:14px;margin:12px 0;background:#201a2a}.aw-slab p{margin:8px 0}
+.aw-balance{font-size:clamp(22px,5vw,34px);font-family:Georgia,serif;color:var(--aw-violet)!important;font-weight:bold}
+.aw-meta{display:flex;gap:8px;flex-wrap:wrap}.aw-meta span{padding:5px 9px;border:1px solid var(--aw-line);border-radius:20px;color:#c9b5ec;font-size:12px}
+.aw-pane li{background:#201a2880;border:1px solid #3f354b;border-radius:8px;padding:12px;margin:8px 0}.aw-pane li p{margin:6px 0}
+.aw-embedded body,.bd-embedded body{background:none}.bd-embedded main{padding:12px}.bd-embedded header{margin-bottom:12px;padding:14px}.bd-embedded header img{width:52px;height:52px}.bd-embedded header h1{font-size:clamp(24px,5vw,36px)}.bd-embedded footer{display:none}
+.actions{flex-wrap:wrap}.actions>*{min-width:0;flex:1 1 130px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+@media(max-width:480px){.aw-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}section,form.login{padding:13px}.row>*{flex:1 1 125px}header{padding:16px 8px}input,select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
