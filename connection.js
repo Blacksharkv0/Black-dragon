@@ -19,7 +19,7 @@ async function api(path,{method='GET',body,auth=true,prefer}={}){
 }
 const rest=(t,q='',o)=>api('/rest/v1/'+t+(q?'?'+q:''),o);
 const eq=v=>encodeURIComponent(v);
-function reset(){notifyState(false,false);token=null;expires=0;uid=null;master=false;members=[];member=null;hasSheet=false;for(const id of ['identity','master','waiting','player'])show(id,false);show('auth',true);$('password').value='';$('uid').value='';$('target').value='';$('alias').value='';$('who').textContent='';for(const id of ['roster','rewards','membership','skills','tables','world-records'])$(id).replaceChildren();$('sheet').reset();$('totals').textContent='';$('matrix-state').textContent=''}
+function reset(){window.BDTreasuryPlayer?.clear();notifyState(false,false);token=null;expires=0;uid=null;master=false;members=[];member=null;hasSheet=false;for(const id of ['identity','master','waiting','player'])show(id,false);show('auth',true);$('password').value='';$('uid').value='';$('target').value='';$('alias').value='';$('who').textContent='';for(const id of ['roster','rewards','membership','skills','tables','world-records'])$(id).replaceChildren();$('sheet').reset();$('totals').textContent='';$('matrix-state').textContent=''}
 async function load(){
  const me=await api('/auth/v1/user');if(!me?.id)throw Error('Identidade inválida.');uid=me.id;
  const role=await rest('bd_master','select=user_id&user_id=eq.'+eq(uid));master=role.some(r=>r.user_id===uid);
@@ -39,6 +39,7 @@ async function loadMember(){
  $('totals').textContent='Pontos arbóreos recebidos: '+r.filter(x=>x.kind==='points').reduce((n,x)=>n+x.qty,0);
  const key=r.some(x=>x.kind==='key');$('matrix-state').textContent=c.length?'Matriz despertada: '+(trees[c[0].tree]||c[0].tree)+' · '+c[0].skill:key?'Chave reconhecida. Escolha com cuidado; o despertar é único.':'Matriz selada. Aguarde uma Chave Matriz oficial.';
  $('skills').replaceChildren();for(const x of skills)option($('skills'),JSON.stringify([x.tree,x.skill]),(trees[x.tree]||x.tree)+' · '+x.skill);show('awaken',key&&!c.length&&!!skills.length);
+ try{await window.BDTreasuryPlayer?.load()}catch(e){document.getElementById('dt-status').textContent='Tesouro indisponível: '+e.message;}
 }
 $('login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const email=$('email').value.trim(),password=$('password').value;try{const s=await api('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email,password}});if(!s?.access_token||!Number.isFinite(s.expires_in))throw Error('Sessão inválida.');token=s.access_token;expires=Date.now()+s.expires_in*1000;await load();say('Conexão divina estabelecida.')}catch(e){reset();throw e}finally{$('password').value=''}})});
 $('signup').addEventListener('click',()=>{if(!$('login').reportValidity())return;run(async()=>{const password=$('password').value;if(password.length<8)throw Error('Escolha uma senha com pelo menos 8 caracteres.');try{await api('/auth/v1/signup?redirect_to='+eq(location.origin+location.pathname),{method:'POST',auth:false,body:{email:$('email').value.trim(),password}});say('Solicitação de cadastro enviada. Confirme seu e-mail se solicitado e depois entre.')}finally{$('password').value=''}})});
