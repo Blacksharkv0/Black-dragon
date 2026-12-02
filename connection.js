@@ -1,0 +1,48 @@
+'use strict';
+const API='https://lrrkfhrvfcnsbenmzehm.supabase.co',KEY='sb_publishable_SeZZtafzL28pORPb-DqrzA_wDemhIDi';
+const $=id=>document.getElementById(id),say=s=>$('status').textContent=s;
+const fields=['name','race','origin','role','appearance','story'];
+const kinds={key:'Chave Matriz',points:'Pontos arbóreos',item:'Item',title:'Título',skill:'Habilidade',message:'Mensagem'};
+const trees={dom:'Domínio',con:'Conexão',poe:'Poder'};
+let token=null,expires=0,uid=null,master=false,members=[],member=null,hasSheet=false,pending=false;
+function show(id,v){$(id).hidden=!v}
+function option(sel,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o)}
+function entry(list,title,description){const li=document.createElement('li'),b=document.createElement('strong'),p=document.createElement('p');b.textContent=title;p.textContent=description;li.append(b,p);list.append(li);return li}
+function lock(v){pending=v;document.querySelectorAll('button,select,input:not([readonly]),textarea').forEach(el=>el.disabled=v)}
+async function run(fn){if(pending)return;lock(true);try{await fn()}catch(e){say(e.message||'Falha de conexão.');if(e.status===401&&token)reset()}finally{lock(false)}}
+async function api(path,{method='GET',body,auth=true,prefer}={}){
+ if(auth&&(!token||Date.now()>=expires)){const e=Error('Sessão expirada. Entre novamente.');e.status=401;throw e}
+ const h={apikey:KEY,Accept:'application/json'};if(auth)h.Authorization='Bearer '+token;if(body!==undefined)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;
+ const res=await fetch(API+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)});
+ let data;try{data=await res.json()}catch{data=null}
+ if(!res.ok){const e=Error(({400:'Confira os dados informados.',401:'Credenciais inválidas ou sessão expirada.',403:'Operação não autorizada.',409:'Registro já existente ou conflito.',422:'Não foi possível criar a conta. Confira os dados.',429:'Muitas tentativas. Tente novamente mais tarde.'})[res.status]||'Falha na solicitação ('+res.status+').');e.status=res.status;throw e}return data;
+}
+const rest=(t,q='',o)=>api('/rest/v1/'+t+(q?'?'+q:''),o);
+const eq=v=>encodeURIComponent(v);
+function reset(){token=null;expires=0;uid=null;master=false;members=[];member=null;hasSheet=false;for(const id of ['identity','master','waiting','player'])show(id,false);show('auth',true);$('password').value='';$('uid').value='';$('target').value='';$('alias').value='';$('who').textContent='';for(const id of ['roster','rewards','membership','skills','tables'])$(id).replaceChildren();$('sheet').reset();$('totals').textContent='';$('matrix-state').textContent=''}
+async function load(){
+ const me=await api('/auth/v1/user');if(!me?.id)throw Error('Identidade inválida.');uid=me.id;
+ const role=await rest('bd_master','select=user_id&user_id=eq.'+eq(uid));master=role.some(r=>r.user_id===uid);
+ members=await rest('bd_members','select=id,table_id,user_id,alias&order=table_id.asc,alias.asc'+(master?'':'&user_id=eq.'+eq(uid)));
+ const tables=await rest('bd_tables','select=id,name&order=id.asc'),names=new Map(tables.map(t=>[t.id,t.name]));
+ show('auth',false);show('identity',true);$('uid').value=uid;$('who').textContent=master?'FallenGod':'Aventureiro conectado';show('master',master);show('waiting',!master&&!members.length);show('player',!master&&!!members.length);
+ if(master){$('tables').replaceChildren();for(const t of tables)option($('tables'),t.id,t.name);$('roster').replaceChildren();for(const m of members)entry($('roster'),m.alias,names.get(m.table_id)||m.table_id);if(!members.length)entry($('roster'),'Nenhum aventureiro','Aguardando a primeira vinculação.');return}
+ if(!members.length)return;const previous=member;$('membership').replaceChildren();for(const m of members)option($('membership'),m.id,(names.get(m.table_id)||m.table_id)+' · '+m.alias);if(members.some(m=>m.id===previous))$('membership').value=previous;await loadMember();
+}
+async function loadMember(){
+ member=$('membership').value;if(!members.some(m=>m.id===member))throw Error('Mesa inválida.');const filter='member_id=eq.'+eq(member);
+ const [s,r,reads,c,skills]=await Promise.all([rest('bd_sheets','select=*&'+filter),rest('bd_rewards','select=id,kind,name,qty,note,created_at&'+filter+'&order=created_at.desc'),rest('bd_reward_reads','select=reward_id&'+filter),rest('bd_matrix_choices','select=tree,skill&'+filter),rest('bd_matrix_skills','select=tree,skill&order=tree.asc,skill.asc')]);
+ hasSheet=!!s.length;for(const f of fields)$(f).value=s[0]?.[f]||'';
+ const readSet=new Set(reads.map(x=>x.reward_id));$('rewards').replaceChildren();for(const x of r){const li=entry($('rewards'),(kinds[x.kind]||x.kind)+' · '+x.name+' ×'+x.qty+(readSet.has(x.id)?'':' · NOVO'),x.note||'Recompensa oficial.');if(!readSet.has(x.id)){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Marcar como lida';b.addEventListener('click',()=>run(async()=>{try{await rest('bd_reward_reads','',{method:'POST',body:{member_id:member,reward_id:x.id},prefer:'return=minimal'})}catch(e){if(e.status!==409)throw e}await loadMember();say('Leitura registrada.')}));li.append(b)}}
+ if(!r.length)entry($('rewards'),'Nenhuma recompensa','O inventário oficial será atualizado pelo FallenGod.');
+ $('totals').textContent='Pontos arbóreos recebidos: '+r.filter(x=>x.kind==='points').reduce((n,x)=>n+x.qty,0);
+ const key=r.some(x=>x.kind==='key');$('matrix-state').textContent=c.length?'Matriz despertada: '+(trees[c[0].tree]||c[0].tree)+' · '+c[0].skill:key?'Chave reconhecida. Escolha com cuidado; o despertar é único.':'Matriz selada. Aguarde uma Chave Matriz oficial.';
+ $('skills').replaceChildren();for(const x of skills)option($('skills'),JSON.stringify([x.tree,x.skill]),(trees[x.tree]||x.tree)+' · '+x.skill);show('awaken',key&&!c.length&&!!skills.length);
+}
+$('login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const email=$('email').value.trim(),password=$('password').value;try{const s=await api('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email,password}});if(!s?.access_token||!Number.isFinite(s.expires_in))throw Error('Sessão inválida.');token=s.access_token;expires=Date.now()+s.expires_in*1000;await load();say('Conexão divina estabelecida.')}catch(e){reset();throw e}finally{$('password').value=''}})});
+$('signup').addEventListener('click',()=>{if(!$('login').reportValidity())return;run(async()=>{const password=$('password').value;if(password.length<8)throw Error('Escolha uma senha com pelo menos 8 caracteres.');try{await api('/auth/v1/signup?redirect_to='+eq(location.origin+location.pathname),{method:'POST',auth:false,body:{email:$('email').value.trim(),password}});say('Solicitação de cadastro enviada. Confirme seu e-mail se solicitado e depois entre.')}finally{$('password').value=''}})});
+$('copy').addEventListener('click',()=>run(async()=>{await navigator.clipboard.writeText(uid);say('Identificador copiado.')}));$('reload').addEventListener('click',()=>run(async()=>{await load();say('Registros sincronizados.')}));$('logout').addEventListener('click',()=>run(async()=>{try{await api('/auth/v1/logout?scope=local',{method:'POST'})}finally{reset();say('Sessão encerrada.')}}));
+$('enroll').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!master)throw Error('Acesso restrito.');const target=$('target').value.trim().toLowerCase(),alias=$('alias').value.trim(),table=$('tables').value;if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(target)||!alias||alias.toLowerCase()==='fallengod'||target===uid)throw Error('Confira o identificador e o apelido.');if(!confirm('Vincular '+alias+' à mesa selecionada? Confira o identificador com o jogador.'))return;await rest('bd_members','',{method:'POST',body:{user_id:target,alias,table_id:table},prefer:'return=minimal'});$('enroll').reset();await load();say('Aventureiro vinculado oficialmente.')} )});
+$('membership').addEventListener('change',()=>run(async()=>{await loadMember();say('Mesa carregada.')}));$('sheet').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const body=Object.fromEntries(fields.map(f=>[f,$(f).value]));if(hasSheet){const rows=await rest('bd_sheets','member_id=eq.'+eq(member),{method:'PATCH',body,prefer:'return=representation'});if(rows?.length!==1)throw Error('Ficha não localizada. Sincronize antes de salvar.')}else await rest('bd_sheets','',{method:'POST',body:{member_id:member,...body},prefer:'return=minimal'});hasSheet=true;say('Ficha salva na nuvem.')} )});
+$('awaken').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const [tree,skill]=JSON.parse($('skills').value);if(!confirm('Despertar '+skill+'? Essa escolha é permanente.'))return;await rest('bd_matrix_choices','',{method:'POST',body:{member_id:member,tree,skill},prefer:'return=minimal'});await loadMember();say('Matriz despertada oficialmente.')} )});
+reset();
