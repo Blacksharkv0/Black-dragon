@@ -9,7 +9,7 @@ function show(id,v){$(id).hidden=!v}
 function option(sel,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o)}
 function entry(list,title,description){const li=document.createElement('li'),b=document.createElement('strong'),p=document.createElement('p');b.textContent=title;p.textContent=description;li.append(b,p);list.append(li);return li}
 function lock(v){pending=v;document.querySelectorAll('button,select,input:not([readonly]),textarea').forEach(el=>el.disabled=v)}
-async function run(fn){if(pending)return;lock(true);try{await fn()}catch(e){say(e.message||'Falha de conexão.');if(e.status===401&&token)reset()}finally{lock(false);$('register-email').disabled=!registering}}
+async function run(fn){if(pending)return;lock(true);try{await fn()}catch(e){say(e.message||'Falha de conexão.');if(e.status===401&&token)reset()}finally{lock(false)}}
 async function api(path,{method='GET',body,auth=true,prefer}={}){
  if(auth&&(!token||Date.now()>=expires)){const e=Error('Sessão expirada. Entre novamente.');e.status=401;throw e}
  const h={apikey:KEY,Accept:'application/json'};if(auth)h.Authorization='Bearer '+token;if(body!==undefined)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;
@@ -41,33 +41,34 @@ async function loadMember(){
  $('skills').replaceChildren();for(const x of skills)option($('skills'),JSON.stringify([x.tree,x.skill]),(trees[x.tree]||x.tree)+' · '+x.skill);show('awaken',key&&!c.length&&!!skills.length);
  try{await window.BDTreasuryPlayer?.load()}catch(e){document.getElementById('dt-status').textContent='Tesouro indisponível: '+e.message;}
 }
-let registering=false;
-function setRegistration(value){
- registering=value;
- $('register-email-row').hidden=!value;
- $('register-email').required=value;
- $('register-email').disabled=!value;
+const invitation=new URLSearchParams(location.hash.slice(1));
+let activation=/^\d{7}$/.test(invitation.get('id')||'')&&/^[a-f0-9]{48}$/.test(invitation.get('invite')||'');
+function setActivation(value){
+ activation=value;
+ $('player-id').readOnly=value;
+ if(value)$('player-id').value=invitation.get('id');
  $('password').minLength=value?8:6;
  $('password').autocomplete=value?'new-password':'current-password';
- $('login-submit').textContent=value?'Registrar aventureiro':'Link Start';
- $('signup').textContent=value?'Voltar ao login':'Criar conta';
- $('auth-help').textContent=value?'Escolha seu ID de 7 dígitos, e-mail e senha. Confirme o e-mail se solicitado. Guarde seu ID.':'Entre com seu ID de 7 dígitos e senha. O FallenGod precisa vincular sua conta a uma mesa antes de liberar a ficha.';
+ $('login-submit').textContent=value?'Criar senha e entrar':'Link Start';
+ $('signup').hidden=value;
+ $('auth-help').textContent=value?'Primeiro acesso: crie sua senha pessoal (mínimo 8 caracteres). Este convite só pode ser utilizado uma vez.':'Entre com seu ID de 7 dígitos e senha. No primeiro acesso, use o link privado enviado pelo FallenGod.';
 }
 $('login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
  const player_id=$('player-id').value.trim(),password=$('password').value;
  if(!/^\d{7}$/.test(player_id))throw Error('Informe um ID de exatamente 7 dígitos.');
  try{
-  if(registering){
-   if(password.length<8)throw Error('Escolha uma senha com pelo menos 8 caracteres.');
-   await api('/auth/v1/signup?redirect_to='+eq(location.origin+location.pathname),{method:'POST',auth:false,body:{email:$('register-email').value.trim(),password,data:{bd_player_id:player_id}}});
-   setRegistration(false);$('register-email').value='';say('Solicitação enviada. Seu ID escolhido: '+player_id+'. Confirme seu e-mail se solicitado e entre.');return;
+  if(activation){
+   if(new TextEncoder().encode(password).length>72||password.length<8)throw Error('Escolha uma senha com 8 a 72 bytes.');
+   await api('/functions/v1/bd-player-activate',{method:'POST',auth:false,body:{player_id,invite:invitation.get('invite'),password}});
+   setActivation(false);history.replaceState(null,'',location.pathname+location.search);
   }
   const s=await api('/functions/v1/bd-player-login',{method:'POST',auth:false,body:{player_id,password}});
   if(!s?.access_token||!Number.isFinite(s.expires_in))throw Error('Sessão inválida.');
   token=s.access_token;expires=Date.now()+s.expires_in*1000;await load();say('Conexão divina estabelecida.');
- }catch(e){if(!registering)reset();throw e}finally{$('password').value=''}
+ }catch(e){if(!activation)reset();throw e}finally{$('password').value=''}
 })});
-$('signup').addEventListener('click',()=>{if(!pending)setRegistration(!registering)});
+$('signup').addEventListener('click',()=>say('Solicite ao FallenGod o seu link privado de primeiro acesso.'));
+setActivation(activation);
 $('copy').addEventListener('click',()=>run(async()=>{await navigator.clipboard.writeText($('uid').value);say('Identificador copiado.')}));$('reload').addEventListener('click',()=>run(async()=>{await load();say('Registros sincronizados.')}));$('logout').addEventListener('click',()=>run(async()=>{try{await api('/auth/v1/logout?scope=local',{method:'POST'})}finally{reset();say('Sessão encerrada.')}}));
 $('enroll').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!master)throw Error('Acesso restrito.');let target=$('target').value.trim().toLowerCase();if(/^\d{7}$/.test(target)){const ids=await rest('bd_player_ids','select=user_id&player_id=eq.'+eq(target));target=ids[0]?.user_id||''}const alias=$('alias').value.trim(),table=$('tables').value;if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(target)||!alias||alias.toLowerCase()==='fallengod'||target===uid)throw Error('Confira o identificador e o apelido.');if(!confirm('Vincular '+alias+' à mesa selecionada? Confira o identificador com o jogador.'))return;await rest('bd_members','',{method:'POST',body:{user_id:target,alias,table_id:table},prefer:'return=minimal'});$('enroll').reset();await load();say('Aventureiro vinculado oficialmente.')} )});
 $('membership').addEventListener('change',()=>run(async()=>{await loadMember();say('Mesa carregada.')}));$('sheet').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const body=Object.fromEntries(fields.map(f=>[f,$(f).value]));if(hasSheet){const rows=await rest('bd_sheets','member_id=eq.'+eq(member),{method:'PATCH',body,prefer:'return=representation'});if(rows?.length!==1)throw Error('Ficha não localizada. Sincronize antes de salvar.')}else await rest('bd_sheets','',{method:'POST',body:{member_id:member,...body},prefer:'return=minimal'});hasSheet=true;say('Ficha salva na nuvem.')} )});
