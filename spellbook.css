@@ -19,3 +19,10 @@
 .bd-passive-head .bd-spell-icon{width:64px;height:64px;font-size:36px}
 @media(max-width:480px){#bd-spell-root #bd-spell-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bd-spell-root .bd-spell-card{padding:10px 6px!important;font-size:13px}#bd-spell-root #bd-spell-detail,#bd-spell-root #bd-spell-form{padding:10px}}
 @media(max-width:290px){#bd-spell-root #bd-spell-cards{grid-template-columns:minmax(0,1fr)}}
+
+/* Eclipse — frost/abyss artwork; no combat mechanics changed */
+#bd-spell-root .bd-spell-icon.bd-eclipse-art{background-repeat:no-repeat;border:1px solid #73d6ff;box-shadow:0 0 12px #3889cf55;overflow:hidden}
+#bd-spell-root .bd-spell-card.bd-eclipse-card{background:linear-gradient(145deg,#172840,#15142e);border-color:#659ad0;color:#e6f6ff}
+#bd-spell-root .bd-spell-card.bd-eclipse-card strong,#bd-spell-root .bd-spell-card.bd-eclipse-card small{color:#e0efff!important}
+#bd-spell-root .bd-spell-card.bd-eclipse-card:disabled{background:#232a3c;border-color:#4a5e79}
+#bd-spell-root .bd-spell-card.bd-eclipse-card[aria-pressed=true]{outline:2px solid #90d7ff;outline-offset:2px}
