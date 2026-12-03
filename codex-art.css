@@ -1,0 +1,45 @@
+/* Black Dragon — Codex aesthetic. Decorative backgrounds only; all controls remain native. */
+:root{--bd-parchment:url("assets/ui/parchment-panel.webp");--bd-banner:url("assets/ui/dragon-banner.webp");--bd-ornament:url("assets/ui/ornamental-heading.webp");--bd-filigree:url("assets/ui/filigree-card.webp");--bd-arena:url("assets/ui/ruined-arena.webp");--bd-codex-line:#8b7657;--bd-codex-gold:#e4c99a;--bd-codex-muted:#d6c8b7}
+body{background-color:#151219}
+.shell .sidebar{background:linear-gradient(#151219ec,#151219ef),var(--bd-parchment) center/cover;border-right-color:#6d5943}
+.shell .brand{background:linear-gradient(#21192196,#211921cc),var(--bd-banner) center/cover;padding:20px 8px 25px;border:1px solid #766041;border-radius:8px}
+.shell .brand svg{filter:none}
+.shell .top{background:linear-gradient(#18141bea,#18141bea),var(--bd-ornament) center/100% 100%;border-color:#786345}
+.shell .hero{background:linear-gradient(90deg,#1c171deb 0%,#1c171dc7 50%,#1c171d72 100%),var(--bd-banner) center/cover;border:1px solid var(--bd-codex-line);box-shadow:inset 0 0 0 3px #1e1719,0 8px 20px #0003}
+.shell .hero:before,.shell .hero:after{display:none}
+.shell .hero p{color:#e1d2be}
+.shell .panel{background:linear-gradient(#211a22e8,#211a22ee),var(--bd-parchment) center/cover;border-color:#79664b;border-radius:9px}
+.shell .panel h2,.shell .panel h3{color:var(--bd-codex-gold)}
+.gateway .gateway-frame,.gateway.has-art .gateway-frame{background:linear-gradient(110deg,#211921e8,#17141ad9),var(--bd-parchment) center/cover;border-color:#a48b61}
+.gateway .gateway-top{padding-bottom:14px;border-bottom:1px solid #a48b6166}
+body>main>header{background:linear-gradient(90deg,#201922dd,#201922a6),var(--bd-banner) center/cover;border-color:#9b825d;min-height:110px;box-shadow:inset 0 0 0 3px #211b22}
+body>main>header p{color:var(--bd-codex-muted)}
+.aw-tabs button{border-color:#75624c;background:linear-gradient(#211b23df,#211b23df),var(--bd-ornament) center/100% 100%}
+.aw-tabs button[aria-pressed=true]{background:linear-gradient(#f0d7a8d9,#d8b47dd9),var(--bd-ornament) center/100% 100%;border-color:#e0c18e;color:#211812}
+.aw-pane .aw-slab,.aw-pane li{background:linear-gradient(#241d25de,#241d25ed),var(--bd-parchment) center/cover;border-color:#7f694d}
+.ds-sheet .ds-hero{background:linear-gradient(90deg,#211b23eb,#211b2385),var(--bd-banner) center/cover;min-height:130px;border:1px solid #a08a65;box-shadow:inset 0 0 0 3px #261e24}
+.ds-sheet .ds-emblem{background:#251e28;border-color:#ad926b;color:#e2c89b}
+.ds-sheet .ds-panel{background:linear-gradient(#221d25ed,#221d25f5),var(--bd-parchment) center/cover;border-color:#806b50;border-radius:9px}
+.ds-sheet .ds-panel summary{background:linear-gradient(#2e252cc7,#2e252cc7),var(--bd-ornament) center/100% 100%;min-height:64px;color:#f0d9ad}
+.ds-sheet .ds-panel summary small{color:#dfd2c4}
+.ds-sheet .ds-panel[open] summary{border-bottom:1px solid #9b835f}
+.ds-sheet .ds-grid input,.ds-sheet .ds-grid textarea,.ds-sheet .ds-grid select{background:#18171e;border-color:#6b5c50;color:#f1e9dd}
+.ds-sheet .ds-grid label{color:#e1d0b6}
+#bd-spell-root .bd-spell-card:not(.bd-eclipse-card){background:linear-gradient(#e2c494c7,#d5b381dc),var(--bd-filigree) center/100% 100%;border-color:#b2976d;color:#231b17}
+#bd-spell-root .bd-spell-card:not(.bd-eclipse-card):disabled{background:linear-gradient(#b7a383e8,#b7a383e8),var(--bd-filigree) center/100% 100%}
+#bd-spell-root .bd-spell-card.bd-eclipse-card{border-color:#8ea3b5}
+#bd-spell-root #bd-spell-detail{background:linear-gradient(#1c1923e8,#1c1923ed),var(--bd-parchment) center/cover;border:1px solid #7d694e}
+#dc-root{background-color:#16141d}
+[data-aw-pane="combat"]:not([hidden]) #dc-root{background:linear-gradient(#16141dd9,#16141df5),var(--bd-arena) center/cover}
+#dc-root .dc-arena-header{background:linear-gradient(#201921c7,#201921db),var(--bd-ornament) center/100% 100%;padding:18px 22px;border:1px solid #8e7656;border-radius:10px}
+#dc-root .dc-scene{background:linear-gradient(90deg,#211a28ba,#211a2840),var(--bd-arena) center/cover;min-height:clamp(200px,32vw,350px);border:1px solid #a08b66;box-shadow:inset 0 0 0 3px #211a2688;display:flex;flex-direction:column;justify-content:center}
+#dc-root .dc-scene h3,#dc-root .dc-scene p,#dc-root .dc-scene>small{text-shadow:0 1px 4px #09080b,0 1px 12px #09080b}
+#dc-root .dc-scene h3{color:#f9e5bb}
+#dc-root .dc-card,#dc-root #dc-controls,#dc-root #dc-infernal{background:linear-gradient(#231c26eb,#231c26f3),var(--bd-filigree) center/cover;border-color:#846d52}
+#dc-root .dc-enemy{background:linear-gradient(#352029df,#24191feb),var(--bd-filigree) center/cover;border-color:#a36d65}
+#dc-root .dc-ally-card{background:linear-gradient(#21303ce8,#1c2533f0),var(--bd-filigree) center/cover;border-color:#77909b}
+#dc-root .dc-quick-card{background:linear-gradient(#302638e8,#211a2deb),var(--bd-filigree) center/cover;border-color:#9c8866}
+#dc-root .dc-quick-card .bd-spell-icon{border:1px solid #9e8965}
+#dc-root .dc-current{outline-color:#d9bd83;box-shadow:0 0 0 3px #e5c58b22}
+@media(max-width:480px){.ds-sheet .ds-hero{min-height:105px;padding:13px;background-position:65% center}.ds-sheet .ds-panel summary{min-height:56px;padding:12px}.shell .brand{padding:14px 8px}.shell .hero{background-position:65% center}#dc-root .dc-arena-header{padding:12px}#dc-root .dc-scene{min-height:195px;background-position:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
