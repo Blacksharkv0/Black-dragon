@@ -6,15 +6,49 @@ const extraFields=()=>[...$('sheet').querySelectorAll('[data-sheet-field]')];
 let sheetDirty=false,sheetOwner=null;
 function sheetStatus(text){$('sheet-feedback').textContent=text;}
 function sheetPreview(){const name=$('name').value.trim(),level=$('sheet-level').value.trim(),rank=$('sheet-rank').value.trim(),title=$('sheet-title').value.trim();$('sheet-character-name').textContent=name||'Personagem sem nome';$('sheet-character-meta').textContent=[level&&'Nível '+level,rank&&'Rank '+rank,title].filter(Boolean).join(' · ')||'Identidade ainda não preenchida';}
-function setSheet(row){for(const f of fields)$(f).value=row?.[f]||'';for(const el of extraFields())el.value=typeof row?.sheet_data?.[el.dataset.sheetField]==='string'?row.sheet_data[el.dataset.sheetField]:'';sheetDirty=false;sheetPreview();sheetStatus(row?'Ficha sincronizada.':'Ficha em branco — personalize quando quiser.');}
+function setSheet(row){for(const f of fields)$(f).value=row?.[f]||'';for(const el of extraFields())el.value=typeof row?.sheet_data?.[el.dataset.sheetField]==='string'?row.sheet_data[el.dataset.sheetField]:'';sheetDirty=false;sheetPreview();updateAttributes(true);sheetStatus(row?'Ficha sincronizada.':'Ficha em branco — personalize quando quiser.');}
 function confirmDiscard(){return !sheetDirty||confirm('Existem mudanças não salvas na ficha. Deseja descartá-las?');}
+
+const attributeNames={strength:'Força',agility:'Agilidade',luck:'Sorte',slash:'Corte',resistance:'Resistência',intellect:'Intelecto',senses:'Sentidos',aim:'Mira',intimidation:'Intimidação',charisma:'Carisma'};
+const integerText=v=>/^[0-9]{1,3}$/.test(v);
+function attributeCap(v){if(!integerText(v)||Number(v)>100)return null;const n=Number(v);return n===0?0:n<5?70:n<10?150:150+Math.floor(n/10)*50;}
+const attributeUI=[];
+let engineNote,engineResult;
+function updateAttributes(clearRoll=false){
+ if(!engineNote)return true;
+ const lv=$('sheet-level').value,cap=attributeCap(lv);
+ let valid=lv===''||cap!==null;
+ engineNote.textContent=lv===''?'Informe o nível para desbloquear os atributos.':cap===null?'Nível inválido: use 0 a 100.':cap===0?'Nível 00: aquisição aguardando regra oficial.':'Dificuldade 1% · Limite individual: '+cap+' pontos · +1 a cada 10.';
+ for(const x of attributeUI){const v=x.input.value,ok=v===''||(cap!==null&&integerText(v)&&Number(v)<=cap);valid=valid&&ok;const ready=ok&&v!=='';const n=ready?Number(v):0;
+ x.input.setCustomValidity(ok?'':'Use pontos inteiros de 0 a '+(cap??0)+'; informe um nível válido.');
+ x.input.setAttribute('aria-invalid',String(!ok));
+ x.text.textContent=!ok?'Investimento inválido':v===''?'Sem pontos informados':n+' / '+cap+' pontos · 1d20 + '+Math.floor(n/10);
+ x.bar.style.width=(cap&&ready?100*n/cap:0)+'%';x.roll.disabled=pending||!ready;
+ }
+ $('sheet-level').setCustomValidity(lv===''||cap!==null?'':'Informe um nível inteiro de 0 a 100.');
+ if(clearRoll)engineResult.textContent='Escolha um atributo para rolar.';
+ return valid;
+}
+function initAttributes(){
+ const lvl=$('sheet-level');lvl.inputMode='numeric';lvl.maxLength=3;lvl.placeholder='00–100';
+ const grid=$('sheet-strength').closest('.ds-grid');
+ engineNote=document.createElement('p');engineNote.className='ds-engine-note ds-wide';grid.prepend(engineNote);
+ for(const [key,label] of Object.entries(attributeNames)){
+ const input=$('sheet-'+key);input.inputMode='numeric';input.maxLength=3;input.placeholder='—';const host=input.closest('label');
+ const text=document.createElement('small');text.className='ds-attribute-meta';const track=document.createElement('span');track.className='ds-attribute-track';const bar=document.createElement('span');track.append(bar);
+ const roll=document.createElement('button');roll.type='button';roll.className='secondary ds-roll';roll.textContent='Rolar d20';host.append(text,track);host.after(roll);const wrap=document.createElement('div');wrap.className='ds-attribute';host.before(wrap);wrap.append(host,roll);attributeUI.push({input,text,bar,roll});
+ roll.addEventListener('click',()=>{if(pending||!updateAttributes()||input.value==='')return;const a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=4294967280);const die=a[0]%20+1,bonus=Math.floor(Number(input.value)/10);engineResult.textContent=label+': '+die+' (d20) + '+bonus+' = '+(die+bonus);});
+ }
+ engineResult=document.createElement('p');engineResult.className='ds-engine-result ds-wide';engineResult.setAttribute('role','status');engineResult.setAttribute('aria-live','polite');grid.append(engineResult);updateAttributes(true);
+}
+
 const kinds={key:'Chave Matriz',points:'Pontos arbóreos',item:'Item',title:'Título',skill:'Habilidade',message:'Mensagem'};
 const trees={dom:'Dominação',con:'Conquista',poe:'Poesia'};
 let token=null,expires=0,uid=null,master=false,members=[],member=null,hasSheet=false,pending=false;
 function show(id,v){$(id).hidden=!v}
 function option(sel,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o)}
 function entry(list,title,description){const li=document.createElement('li'),b=document.createElement('strong'),p=document.createElement('p');b.textContent=title;p.textContent=description;li.append(b,p);list.append(li);return li}
-function lock(v){pending=v;document.querySelectorAll('button,select,input:not([readonly]),textarea').forEach(el=>el.disabled=v)}
+function lock(v){pending=v;document.querySelectorAll('button,select,input:not([readonly]),textarea').forEach(el=>el.disabled=v);if(!v)updateAttributes()}
 async function run(fn){if(pending)return;lock(true);try{await fn()}catch(e){say(e.message||'Falha de conexão.');if(e.status===401&&token)reset()}finally{lock(false)}}
 async function api(path,{method='GET',body,auth=true,prefer}={}){
  if(auth&&(!token||Date.now()>=expires)){const e=Error('Sessão expirada. Entre novamente.');e.status=401;throw e}
@@ -77,11 +111,11 @@ $('signup').addEventListener('click',()=>say('Solicite ao FallenGod o seu link p
 setActivation(activation);
 $('copy').addEventListener('click',()=>run(async()=>{await navigator.clipboard.writeText($('uid').value);say('Identificador copiado.')}));$('reload').addEventListener('click',()=>{if(!confirmDiscard())return;run(async()=>{sheetDirty=false;await load();say('Registros sincronizados.')})});$('logout').addEventListener('click',()=>{if(!confirmDiscard())return;run(async()=>{try{await api('/auth/v1/logout?scope=local',{method:'POST'})}finally{reset();say('Sessão encerrada.')}})});
 $('enroll').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!master)throw Error('Acesso restrito.');let target=$('target').value.trim().toLowerCase();if(/^\d{7}$/.test(target)){const ids=await rest('bd_player_ids','select=user_id&player_id=eq.'+eq(target));target=ids[0]?.user_id||''}const alias=$('alias').value.trim(),table=$('tables').value;if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(target)||!alias||alias.toLowerCase()==='fallengod'||target===uid)throw Error('Confira o identificador e o apelido.');if(!confirm('Vincular '+alias+' à mesa selecionada? Confira o identificador com o jogador.'))return;await rest('bd_members','',{method:'POST',body:{user_id:target,alias,table_id:table},prefer:'return=minimal'});$('enroll').reset();await load();say('Aventureiro vinculado oficialmente.')} )});
-$('membership').addEventListener('change',()=>{if(!confirmDiscard()){$('membership').value=member;return}run(async()=>{sheetDirty=false;await loadMember();say('Mesa carregada.')})});$('sheet').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!member||sheetOwner!==member)throw Error('Sincronize a mesa antes de salvar.');const body=Object.fromEntries(fields.map(f=>[f,$(f).value]));body.sheet_data=Object.fromEntries(extraFields().map(el=>[el.dataset.sheetField,el.value]));if(hasSheet){const rows=await rest('bd_sheets','member_id=eq.'+eq(member),{method:'PATCH',body,prefer:'return=representation'});if(rows?.length!==1)throw Error('Ficha não localizada. Sincronize antes de salvar.')}else await rest('bd_sheets','',{method:'POST',body:{member_id:member,...body},prefer:'return=minimal'});hasSheet=true;sheetDirty=false;sheetStatus('Ficha salva na nuvem.');say('Ficha salva na nuvem.')} )});
-$('sheet').addEventListener('input',()=>{sheetDirty=true;sheetPreview();sheetStatus('Alterações não salvas.');});
+$('membership').addEventListener('change',()=>{if(!confirmDiscard()){$('membership').value=member;return}run(async()=>{sheetDirty=false;await loadMember();say('Mesa carregada.')})});$('sheet').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!updateAttributes())throw Error('Confira os limites dos atributos antes de salvar.');if(!member||sheetOwner!==member)throw Error('Sincronize a mesa antes de salvar.');const body=Object.fromEntries(fields.map(f=>[f,$(f).value]));body.sheet_data=Object.fromEntries(extraFields().map(el=>[el.dataset.sheetField,el.value]));if(hasSheet){const rows=await rest('bd_sheets','member_id=eq.'+eq(member),{method:'PATCH',body,prefer:'return=representation'});if(rows?.length!==1)throw Error('Ficha não localizada. Sincronize antes de salvar.')}else await rest('bd_sheets','',{method:'POST',body:{member_id:member,...body},prefer:'return=minimal'});hasSheet=true;sheetDirty=false;sheetStatus('Ficha salva na nuvem.');say('Ficha salva na nuvem.')} )});
+$('sheet').addEventListener('input',()=>{sheetDirty=true;sheetPreview();updateAttributes(true);sheetStatus('Alterações não salvas.');});
 window.addEventListener('beforeunload',e=>{if(sheetDirty){e.preventDefault();e.returnValue='';}});
 $('awaken').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const [tree,skill]=JSON.parse($('skills').value);if(!confirm('Despertar '+skill+'? Essa escolha é permanente.'))return;await rest('bd_matrix_choices','',{method:'POST',body:{member_id:member,tree,skill},prefer:'return=minimal'});await loadMember();say('Matriz despertada oficialmente.')} )});
-reset();
+initAttributes();reset();
 
 function notifyState(connected,master){if(window.parent!==window)window.parent.postMessage({source:'bd-connection',type:'state',connected,master},location.origin)}
 function notifyUnread(count){if(window.parent!==window)window.parent.postMessage({source:'bd-connection',type:'unread',count},location.origin)}
