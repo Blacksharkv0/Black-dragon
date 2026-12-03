@@ -19,3 +19,32 @@ input,select,textarea,button{min-width:0;border-color:#5b4c65}textarea{resize:ve
 .actions{flex-wrap:wrap}.actions>*{min-width:0;flex:1 1 130px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 @media(max-width:480px){.aw-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}section,form.login{padding:13px}.row>*{flex:1 1 125px}header{padding:16px 8px}input,select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Divine Combat: viewport arena; the rest of the application stays mounted. */
+[data-aw-pane="combat"]:not([hidden]) #dc-root{position:fixed;inset:0;z-index:9000;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;min-height:100dvh;padding:clamp(14px,3vw,36px);padding-bottom:max(28px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 10%,#29213a 0,transparent 45%),linear-gradient(160deg,#0d101b,#171323 65%,#090b12);color:#e9e2d6}
+#dc-root .dc-arena-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0 16px;border-bottom:1px solid #66506b}
+#dc-root .dc-arena-header h2{margin:5px 0;font-size:clamp(25px,5vw,38px);letter-spacing:.025em}
+#dc-root .dc-arena-header small,#dc-root .dc-scene>small{font-size:11px;letter-spacing:.2em;color:#c4b6d9;font-weight:700}
+#dc-root .dc-arena-header button{width:auto;margin:0;min-height:44px}
+#dc-root .dc-scene{margin:16px 0;padding:clamp(20px,5vw,46px);background:radial-gradient(ellipse at 85% 0,#754a7144,transparent 58%),linear-gradient(140deg,#241e37,#141c2f);border:1px solid #715b80;border-radius:16px;box-shadow:inset 0 0 36px #15101e;min-height:140px}
+#dc-root .dc-scene h3{font-size:clamp(22px,4vw,34px);margin:10px 0;color:#f4dcb0}
+#dc-root .dc-scene p{color:#cfc7db}
+#dc-root .dc-party{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#dc-root .dc-ally{display:inline-flex;padding:8px 12px;border:1px solid #507b91;border-radius:999px;color:#c7efff;background:#162d3c}
+#dc-root #dc-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;align-items:stretch}
+#dc-root .dc-card{margin:0;min-width:0;border-color:#514963;box-shadow:0 5px 14px #0003}
+#dc-root .dc-enemy{background:linear-gradient(145deg,#2b1a29,#1c1725);border-color:#81515a}
+#dc-root .dc-ally-card{background:linear-gradient(145deg,#192c3c,#171923);border-color:#4a748c}
+#dc-root .dc-current{outline:2px solid #e5c58b;outline-offset:1px;box-shadow:0 0 15px #e5c58b40}
+#dc-root progress{width:100%;accent-color:#d16a78}
+#dc-root .dc-quick-spells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:12px 0 18px}
+#dc-root .dc-quick-card{display:flex;align-items:center;flex-direction:column;gap:6px;min-width:0;margin:0;padding:12px 8px;white-space:normal;background:linear-gradient(135deg,#25304b,#201a35);color:#e8f0ff;border:1px solid #687aa3;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+#dc-root .dc-quick-card .bd-spell-icon{display:grid;place-items:center;width:76px;height:76px;max-width:100%;background-color:var(--spell-color,#425779);border-radius:8px;font-size:36px;background-repeat:no-repeat;overflow:hidden}
+#dc-root .dc-quick-card img{width:100%;height:100%;object-fit:cover}
+#dc-root .dc-quick-card small{color:#c7d9ef;font-size:12px;line-height:1.4}
+#dc-root .dc-quick-card:disabled{opacity:.65;cursor:not-allowed}
+#dc-root #dc-controls,#dc-root #dc-infernal{padding:16px;margin:12px 0;border:1px solid #52445b;border-radius:12px;background:#171524}
+#dc-root #dc-status{position:sticky;bottom:0;background:#15131cf5;padding:8px;z-index:1}
+.dc-encounter-notice:not([hidden]){position:fixed;bottom:16px;left:16px;right:16px;z-index:9500;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#241c34;border:1px solid #9d83bc;border-radius:12px;padding:14px;color:#f2e9ff;box-shadow:0 12px 24px #0008}
+.dc-encounter-notice button{width:auto;margin:0}
+@media(max-width:480px){#dc-root .dc-quick-spells{grid-template-columns:repeat(2,minmax(0,1fr))}#dc-root .dc-arena-header{align-items:flex-start}#dc-root .dc-scene{padding:16px}#dc-root #dc-controls,#dc-root #dc-infernal{padding:12px}}
