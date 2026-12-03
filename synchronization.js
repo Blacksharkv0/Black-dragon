@@ -4,7 +4,7 @@
 window.BDOnline=(()=>{
  const content=document.getElementById('content'),label=document.getElementById('gate-session'),bell=document.getElementById('bd-reward-bell');
  let frame=null,section=null,enabled=false,connected=false,unread=0;
- const routes={character:'sheet',matrix:'matrix',inventory:'treasury',market:'treasury',quests:'codex',secret:'codex',rewards:'rewards',library:'library',index:'index',bestiary:'index',combat:'combat'};let tab='sheet',encounterNotice=null,encounterKey='',arena=false,normalHeight='850px';
+ const routes={sessions:'dice',character:'sheet',matrix:'matrix',inventory:'treasury',market:'treasury',quests:'codex',secret:'codex',rewards:'rewards',library:'library',index:'index',bestiary:'index',combat:'combat'};let tab='sheet',encounterNotice=null,encounterKey='',arena=false,normalHeight='850px';
  function sendTab(){frame?.contentWindow?.postMessage({source:'bd-world-shell',type:'tab',tab},ownOrigin)}
  const ownOrigin=location.origin;
  function clearEncounter(){encounterNotice?.remove();encounterNotice=null;encounterKey=''}
@@ -15,7 +15,7 @@ window.BDOnline=(()=>{
   section=document.createElement('section');section.id='bd-online-module';section.hidden=true;
   section.style.cssText='max-width:1450px;margin:auto;padding:16px;min-width:0';
   const note=document.createElement('p');note.textContent='Registros oficiais · A ficha, recompensas e Matriz abaixo são sincronizadas com o servidor. O Atlas e os catálogos continuam disponíveis na navegação.';
-  frame=document.createElement('iframe');frame.title='Divine Connection — registros oficiais';frame.src='connection.html?embedded=1&v=128';frame.style.cssText='display:block;width:100%;height:850px;border:1px solid #846342;border-radius:12px;background:#171017';frame.referrerPolicy='no-referrer';frame.setAttribute('allow','clipboard-write');
+  frame=document.createElement('iframe');frame.title='Divine Connection — registros oficiais';frame.src='connection.html?embedded=1&v=129';frame.style.cssText='display:block;width:100%;height:850px;border:1px solid #846342;border-radius:12px;background:#171017';frame.referrerPolicy='no-referrer';frame.setAttribute('allow','clipboard-write');
   section.append(note,frame);content.after(section);label.textContent='Divine Connection · aguardando login';
  }
  function render(page){if(!enabled)return;const official=Object.hasOwn(routes,page);content.hidden=official;section.hidden=!official;setArena(official&&routes[page]==='combat');if(official){tab=routes[page];if(arena)encounterNotice?.remove();sendTab()}if(bell){bell.hidden=false;bell.textContent='Registros oficiais'+(unread?' · '+unread:'')} }
