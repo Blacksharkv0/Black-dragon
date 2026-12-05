@@ -14,7 +14,7 @@ const artKey=s.artKey||({'92b5ccda-9fb7-427d-8191-e9ffcd625e89':'mist','fd24caf5
 if(typeof src==='string'&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src)){const img=node('img');img.alt='';img.width=80;img.height=80;img.addEventListener('load',()=>{if(img.naturalWidth>0)n.replaceChildren(img)},{once:true});img.addEventListener('error',()=>{n.textContent=icons[key][0]},{once:true});img.src=src;}return n}
 function mp(){const m=/^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec($('sheet-mana').value);return m&&BigInt(m[1])<=BigInt(m[2])?BigInt(m[1]):null}
 function isFull(){const a=$('sheet-hp_current').value.trim(),b=$('sheet-hp_max').value.trim();return !/^\d+$/.test(a)||!/^\d+$/.test(b)||BigInt(a)>=BigInt(b)}
-const manual=s=>['nyra_focus','nyra_cannon'].includes(s.special_key);
+const manual=s=>['nyra_focus','nyra_cannon','carmila_bite','carmila_bat','carmila_shadow','carmila_aura'].includes(s.special_key);
 const cost=s=>s.special_key==='nyra_last_shot'?(mp()??0n):BigInt(s.mana_cost);
 const costLabel=s=>s.special_key==='nyra_last_shot'?'Toda mana ('+(mp()?.toString()??'—')+')':s.mana_cost+' MP';
 const unavailable=s=>manual(s)||(s.special_key==='nyra_last_shot'&&(mp()===null||mp()===0n||mp()%2n!==0n));
