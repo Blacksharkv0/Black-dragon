@@ -28,15 +28,16 @@ function renderHpEffect(){if(!hpEffect)return;const t=activeTransform();if(!t){h
 async function loadTransforms(){transformations=await rest('bd_transformations','select=*&member_id=eq.'+eq(member)+'&order=created_at.asc');renderTransforms();updateAttributes();}
 function renderTransforms(){if(!transformList)return;transformList.replaceChildren();const active=activeTransform();renderHpEffect();renderVitality();if(!transformations.length){transformList.textContent='Nenhuma transformação concedida pelo FallenGod.';return}for(const t of transformations){const card=document.createElement('div');card.className='ds-transform';const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=t.active;box.disabled=pending||(!t.active&&(t.remaining===0||!!active));label.append(box,document.createTextNode(' '+t.name));const info=document.createElement('p');info.textContent='+'+t.attribute_percent+'% de atributos · +'+t.hp_bonus+' HP · '+t.remaining+'/'+t.duration+' ataques restantes';const desc=document.createElement('p');desc.textContent=t.description;card.append(label,info,desc);transformList.append(card);box.addEventListener('change',()=>{const action=box.checked?'activate':'deactivate';box.checked=t.active;run(async()=>{await performAction(action,null,t.id);await loadTransforms();})});}}
 async function performAction(action,attribute=null,transformation_id=null){const body={member_id:member,action,attribute,transformation_id};const signature=JSON.stringify(body);const id=actionPending?.signature===signature?actionPending.id:newActionId();actionPending={signature,id};let rows;try{rows=await rest('bd_transform_actions','',{method:'POST',body:{id,...body},prefer:'return=representation'});}catch(e){if(e.status!==409)throw e;rows=await rest('bd_transform_actions','select=result&id=eq.'+eq(id));}if(!rows?.[0]?.result)throw Error('Resultado não confirmado.');actionPending=null;return rows[0].result;}
+function attributeDivisor(){return members.find(m=>m.id===member)?.table_id==='mesa-01'?15:10;}
 function updateAttributes(clearRoll=false){
  if(!engineNote)return true;renderHpEffect();renderVitality();
  const lv=$('sheet-level').value,cap=attributeCap(lv);
  let valid=lv===''||cap!==null;
- engineNote.textContent=lv===''?'Informe o nível para desbloquear os atributos.':cap===null?'Nível inválido: use 0 a 100.':cap===0?'Nível 00: aquisição aguardando regra oficial.':'Dificuldade 1% · Limite individual: '+cap+' pontos · +1 a cada 10.';
+ engineNote.textContent=lv===''?'Informe o nível para desbloquear os atributos.':cap===null?'Nível inválido: use 0 a 100.':cap===0?'Nível 00: aquisição aguardando regra oficial.':'Dificuldade 1% · Limite individual: '+cap+' pontos · +1 a cada '+attributeDivisor()+'.';
  for(const x of attributeUI){const v=x.input.value,ok=v===''||(cap!==null&&integerText(v)&&Number(v)<=cap);valid=valid&&ok;const ready=ok&&v!=='';const n=ready?Number(v):0;
  x.input.setCustomValidity(ok?'':'Use pontos inteiros de 0 a '+(cap??0)+'; informe um nível válido.');
  x.input.setAttribute('aria-invalid',String(!ok));
- x.text.textContent=!ok?'Investimento inválido':v===''?'Sem pontos informados':n+' / '+cap+' base · '+attrEffective(n)+' efetivos · 1d20 + '+Math.floor(attrEffective(n)/10);
+ x.text.textContent=!ok?'Investimento inválido':v===''?'Sem pontos informados':n+' / '+cap+' base · '+attrEffective(n)+' efetivos · 1d20 + '+Math.floor(attrEffective(n)/attributeDivisor());
  x.bar.style.width=(cap&&ready?100*n/cap:0)+'%';x.roll.disabled=pending||!ready||sheetDirty||!hasSheet;
  }
  $('sheet-level').setCustomValidity(lv===''||cap!==null?'':'Informe um nível inteiro de 0 a 100.');
