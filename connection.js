@@ -61,6 +61,23 @@ function initAttributes(){
 
 const kinds={key:'Chave Matriz',points:'Pontos arbóreos',item:'Item',title:'Título',skill:'Habilidade',message:'Mensagem'};
 const trees={dom:'Dominação',con:'Conquista',poe:'Poesia'};
+const matrixCatalog={"dom":{"name":"Dominação","color":"#d66b70","focus":"Focada em impor vontade, presença e controle.","skills":["Presença Opressora","Olhar de Comando","Punho da Autoridade","Vontade Inquebrável","Marca do Dominador"],"desc":["sua presença intimida criaturas mais fracas.","consegue fazer uma ordem simples ser obedecida por um alvo vulnerável.","seus ataques físicos recebem um pequeno bônus quando você enfrenta alguém que tentou desafiá-lo.","pequena resistência contra intimidação e controle mental.","ao derrotar um inimigo, você pode deixar uma marca simbólica que aumenta sua presença diante de outros inimigos."]},"con":{"name":"Conquista","color":"#e5b76b","focus":"Focada em combate, progresso e superar obstáculos.","skills":["Primeiro Passo","Espírito de Conquista","Golpe Determinado","Não Recuar","Adversário"],"desc":["recebe um pequeno bônus ao iniciar um confronto.","quanto maior o desafio, maior sua determinação.","um ataque simples ganha força adicional quando você está enfrentando um inimigo superior.","resistência leve contra efeitos que obrigariam você a fugir ou recuar.","ao escolher um inimigo como rival, recebe um pequeno bônus contra ele durante o confronto."]},"poe":{"name":"Poesia","color":"#baa0f1","focus":"Focada em criatividade, palavras, emoção e efeitos conceituais.","skills":["Palavra Bela","Verso Inspirador","Metáfora","Rima Arcana","Último Verso"],"desc":["consegue alterar levemente o humor de alguém através de palavras.","aliados que escutam seus versos recebem uma pequena dose de coragem.","pode descrever uma situação de maneira criativa para obter uma pequena vantagem narrativa.","palavras que rimam podem produzir pequenos efeitos sobrenaturais.","quando está prestes a cair, pode pronunciar uma frase que concede um pequeno bônus a si mesmo ou a um aliado."]}};
+function renderMatrixGuide(skills,choice,canChoose){
+ const root=$('matrix-guide');if(!root)return;root.replaceChildren();
+ for(const [tree,info] of Object.entries(matrixCatalog)){
+  const section=document.createElement('section');section.className='bd-matrix-guide-card';section.style.setProperty('--tree-color',info.color);
+  const title=document.createElement('h4');title.textContent=info.name+(choice?.tree===tree?' · Despertada':'');const focus=document.createElement('p');focus.textContent=info.focus;section.append(title,focus);
+  for(const x of skills.filter(x=>x.tree===tree)){
+   const details=document.createElement('details'),summary=document.createElement('summary'),desc=document.createElement('p');summary.textContent=x.skill+(choice?.skill===x.skill&&choice?.tree===tree?' · Aprendida':'');desc.textContent=info.desc[info.skills.indexOf(x.skill)]||'Efeito ainda não documentado pelo mestre.';details.append(summary,desc);
+   if(canChoose){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Selecionar habilidade';b.addEventListener('click',()=>{if(pending)return;$('skills').value=JSON.stringify([tree,x.skill]);$('skills').dispatchEvent(new Event('change'));$('awaken').scrollIntoView({behavior:'smooth',block:'nearest'});});details.append(b);}
+   if(choice?.skill===x.skill&&choice?.tree===tree)details.open=true;section.append(details);
+  }
+  root.append(section);
+ }
+}
+function matrixSelectionPreview(){const el=$('matrix-selection-preview');if(!el)return;try{const [tree,skill]=JSON.parse($('skills').value),info=matrixCatalog[tree];el.textContent=(info?.focus||'')+' '+(info?.desc[info.skills.indexOf(skill)]||'');}catch{el.textContent='';}}
+$('skills').addEventListener('change',matrixSelectionPreview);
+
 let token=null,expires=0,uid=null,master=false,members=[],member=null,hasSheet=false,pending=false;
 function show(id,v){$(id).hidden=!v}
 function option(sel,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o)}
@@ -79,7 +96,7 @@ const eq=v=>encodeURIComponent(v);
 async function actionReceipt(table,id,error){try{const rows=await rest(table,'select=result&id=eq.'+eq(id));if(rows?.[0]?.result)return rows}catch{}throw error;}
 function newActionId(){const bytes=new Uint8Array(16);if(!globalThis.crypto?.getRandomValues)throw Error('O navegador não oferece geração segura de identificadores. Abra o portal em HTTPS.');globalThis.crypto.getRandomValues(bytes);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const h=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 function combatRun(fn,status){return run(async()=>{try{status.textContent='Processando ação…';await fn();}catch(e){status.textContent='Não foi possível concluir: '+(e.message||'erro de conexão');throw e;}});}
-function reset(){window.BDCatalyst?.clear();window.BDInventory?.clear();window.BDSpells?.clear();window.BDPatchUI?.clear();window.BDTreasuryPlayer?.clear();notifyState(false,false);token=null;expires=0;uid=null;master=false;members=[];member=null;hasSheet=false;for(const id of ['identity','master','waiting','player'])show(id,false);show('auth',true);$('password').value='';$('uid').value='';$('target').value='';$('alias').value='';$('who').textContent='';for(const id of ['roster','rewards','membership','skills','tables','world-records','library-records','index-records'])$(id).replaceChildren();$('sheet').reset();sheetOwner=null;transformations=[];equipmentRows=[];passiveRows=[];renderEquipment();renderPassive();actionPending=null;vitalityPending=null;if(vitality){vitality.status.textContent='';vitality.amount.value='';}setSheet(null);renderTransforms();$('totals').textContent='';$('matrix-state').textContent=''}
+function reset(){window.BDCatalyst?.clear();window.BDInventory?.clear();window.BDSpells?.clear();window.BDPatchUI?.clear();window.BDTreasuryPlayer?.clear();notifyState(false,false);token=null;expires=0;uid=null;master=false;members=[];member=null;hasSheet=false;for(const id of ['identity','master','waiting','player'])show(id,false);show('auth',true);$('password').value='';$('uid').value='';$('target').value='';$('alias').value='';$('who').textContent='';for(const id of ['roster','rewards','membership','skills','tables','world-records','library-records','index-records'])$(id).replaceChildren();$('sheet').reset();sheetOwner=null;transformations=[];equipmentRows=[];passiveRows=[];renderEquipment();renderPassive();actionPending=null;vitalityPending=null;if(vitality){vitality.status.textContent='';vitality.amount.value='';}setSheet(null);renderTransforms();$('totals').textContent='';$('matrix-state').textContent='';$('matrix-guide')?.replaceChildren();if($('matrix-selection-preview'))$('matrix-selection-preview').textContent=''}
 async function load(){
  const me=await api('/auth/v1/user');if(!me?.id)throw Error('Identidade inválida.');uid=me.id;
  const role=await rest('bd_master','select=user_id&user_id=eq.'+eq(uid));master=role.some(r=>r.user_id===uid);
@@ -97,7 +114,7 @@ async function loadMember(){
  const readSet=new Set(reads.map(x=>x.reward_id));announceGifts(r,reads);renderRewardInbox(r,reads);
  $('totals').textContent='Pontos arbóreos recebidos: '+r.filter(x=>x.kind==='points').reduce((n,x)=>n+x.qty,0);
  const key=r.some(x=>x.kind==='key');$('matrix-state').textContent=c.length?'Matriz despertada: '+(trees[c[0].tree]||c[0].tree)+' · '+c[0].skill:key?'Chave reconhecida. Escolha com cuidado; o despertar é único.':'Matriz selada. Aguarde uma Chave Matriz oficial.';
- $('skills').replaceChildren();for(const x of skills)option($('skills'),JSON.stringify([x.tree,x.skill]),(trees[x.tree]||x.tree)+' · '+x.skill);show('awaken',key&&!c.length&&!!skills.length);
+ $('skills').replaceChildren();for(const x of skills)option($('skills'),JSON.stringify([x.tree,x.skill]),(trees[x.tree]||x.tree)+' · '+x.skill);show('awaken',key&&!c.length&&!!skills.length);renderMatrixGuide(skills,c[0],key&&!c.length);matrixSelectionPreview();
  try{await window.BDTreasuryPlayer?.load()}catch(e){document.getElementById('dt-status').textContent='Tesouro indisponível: '+e.message;}
 }
 const invitation=new URLSearchParams(location.hash.slice(1));
