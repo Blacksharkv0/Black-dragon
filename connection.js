@@ -102,15 +102,17 @@ async function loadMember(){
 }
 const invitation=new URLSearchParams(location.hash.slice(1));
 let activation=/^\d{7}$/.test(invitation.get('id')||'')&&/^[a-f0-9]{48}$/.test(invitation.get('invite')||'');
+let publicSignup=false;
 function setActivation(value){
  activation=value;
- $('player-id').readOnly=value;
- if(value)$('player-id').value=invitation.get('id');
+ $('player-id').readOnly=value&&!publicSignup;
+ if(value&&!publicSignup)$('player-id').value=invitation.get('id');
  $('password').minLength=value?8:6;
  $('password').autocomplete=value?'new-password':'current-password';
- $('login-submit').textContent=value?'Criar senha e entrar':'Link Start';
- $('signup').hidden=value;
- $('auth-help').textContent=value?'Primeiro acesso: crie sua senha pessoal (mínimo 8 caracteres). Este convite só pode ser utilizado uma vez.':'Entre com seu ID de 7 dígitos e senha. No primeiro acesso, use o link privado enviado pelo FallenGod.';
+ $('login-submit').textContent=value?(publicSignup?'Criar acesso':'Criar senha e entrar'):'Link Start';
+ $('signup').hidden=value&&!publicSignup;
+ $('signup').textContent=publicSignup?'Voltar ao login':'Primeiro acesso';
+ $('auth-help').textContent=value?(publicSignup?'Informe o ID recebido do FallenGod e crie sua senha (mínimo 8 caracteres). O mestre confirmará sua identidade.':'Primeiro acesso: crie sua senha pessoal (mínimo 8 caracteres). Este convite só pode ser utilizado uma vez.'):'Entre com seu ID de 7 dígitos e senha. Ainda não tem senha? Clique em Primeiro acesso.';
 }
 $('login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
  const player_id=$('player-id').value.trim(),password=$('password').value;
@@ -118,6 +120,7 @@ $('login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
  try{
   if(activation){
    if(new TextEncoder().encode(password).length>72||password.length<8)throw Error('Escolha uma senha com 8 a 72 bytes.');
+   if(publicSignup){const result=await api('/functions/v1/bd-player-activate',{method:'POST',auth:false,body:{player_id,password,request_access:true}});if(!result?.pending||!result.receipt)throw Error('Solicitação não confirmada.');publicSignup=false;setActivation(false);say('Acesso solicitado! Envie ao FallenGod apenas este protocolo: '+result.receipt+'. Após aprovação, entre com seu ID e senha.');return;}
    await api('/functions/v1/bd-player-activate',{method:'POST',auth:false,body:{player_id,invite:invitation.get('invite'),password}});
    setActivation(false);history.replaceState(null,'',location.pathname+location.search);
   }
@@ -126,7 +129,7 @@ $('login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
   token=s.access_token;expires=Date.now()+s.expires_in*1000;await load();say('Conexão divina estabelecida.');
  }catch(e){if(!activation)reset();throw e}finally{$('password').value=''}
 })});
-$('signup').addEventListener('click',()=>say('Solicite ao FallenGod o seu link privado de primeiro acesso.'));
+$('signup').addEventListener('click',()=>{if(pending)return;publicSignup=!publicSignup;setActivation(publicSignup);$('password').value='';say('');$('player-id').focus()});
 setActivation(activation);
 $('copy').addEventListener('click',()=>run(async()=>{await navigator.clipboard.writeText($('uid').value);say('Identificador copiado.')}));$('reload').addEventListener('click',()=>{if(!confirmDiscard())return;run(async()=>{sheetDirty=false;await load();say('Registros sincronizados.')})});$('logout').addEventListener('click',()=>{if(!confirmDiscard())return;run(async()=>{try{await api('/auth/v1/logout?scope=local',{method:'POST'})}finally{reset();say('Sessão encerrada.')}})});
 $('enroll').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!master)throw Error('Acesso restrito.');let target=$('target').value.trim().toLowerCase();if(/^\d{7}$/.test(target)){const ids=await rest('bd_player_ids','select=user_id&player_id=eq.'+eq(target));target=ids[0]?.user_id||''}const alias=$('alias').value.trim(),table=$('tables').value;if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(target)||!alias||alias.toLowerCase()==='fallengod'||target===uid)throw Error('Confira o identificador e o apelido.');if(!confirm('Vincular '+alias+' à mesa selecionada? Confira o identificador com o jogador.'))return;await rest('bd_members','',{method:'POST',body:{user_id:target,alias,table_id:table},prefer:'return=minimal'});$('enroll').reset();await load();say('Aventureiro vinculado oficialmente.')} )});
